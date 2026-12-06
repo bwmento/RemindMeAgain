@@ -7,19 +7,12 @@ import MonthGrid from '../components/MonthGrid.jsx'
 import { api } from '../lib/api.js'
 import { buildMonthCells, dateKey, eventOccursOn, formatDateTime, formatDayLabel, formatMonthLabel, parseDateTime } from '../lib/dates.js'
 
-const SCOPES = [
-  { id: 'all', label: 'All' },
-  { id: 'mine', label: 'Mine' },
-  { id: 'shared', label: 'Shared' },
-]
-
 export default function CalendarPage() {
   const { getToken } = useSession()
   const getTokenRef = useRef(getToken)
   getTokenRef.current = getToken
   const today = new Date()
   const [cursor, setCursor] = useState({ year: today.getFullYear(), month: today.getMonth() })
-  const [scope, setScope] = useState('all')
   const [openForm, setOpenForm] = useState(false)
   const [pickedDay, setPickedDay] = useState(dateKey(today))
   const [editingEvent, setEditingEvent] = useState(null)
@@ -27,21 +20,17 @@ export default function CalendarPage() {
   const [user, setUser] = useState(null)
   const [events, setEvents] = useState([])
   const [reminders, setReminders] = useState([])
-  const [invitations, setInvitations] = useState([])
-  const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
     const token = await getTokenRef.current()
-    const [eventData, reminderData, invitationData] = await Promise.all([
+    const [eventData, reminderData] = await Promise.all([
       api('/api/events', { token }),
       api('/api/reminders', { token }),
-      api('/api/invitations', { token }),
     ])
     setUser(eventData.user)
-    setEvents(eventData.events)
+    setEvents(eventData.events.filter((event) => event.owner_id === eventData.user.user_id))
     setReminders(reminderData.reminders)
-    setInvitations(invitationData.invitations.filter((item) => item.status === 'pending'))
     setError('')
   }, [])
 
@@ -49,22 +38,13 @@ export default function CalendarPage() {
     load().catch((loadError) => setError(loadError.message))
   }, [load])
 
-  const visibleEvents = useMemo(() => {
-    if (!user) return events
-    return events.filter((event) => {
-      if (scope === 'mine') return event.owner_id === user.user_id
-      if (scope === 'shared') return event.owner_id !== user.user_id || event.invitations.length > 0
-      return true
-    })
-  }, [events, scope, user])
-
   const cells = useMemo(
-    () => buildMonthCells(cursor.year, cursor.month, visibleEvents),
-    [cursor.month, cursor.year, visibleEvents],
+    () => buildMonthCells(cursor.year, cursor.month, events),
+    [cursor.month, cursor.year, events],
   )
   const monthLabel = formatMonthLabel(cursor.year, cursor.month)
   const pickedDate = parseDateTime(`${pickedDay} 00:00:00`)
-  const dayEvents = visibleEvents.filter((event) => eventOccursOn(event, pickedDate))
+  const dayEvents = events.filter((event) => eventOccursOn(event, pickedDate))
   const selected = events.find((event) => event.event_id === selectedId) || null
 
   function shiftMonth(amount) {
@@ -77,12 +57,7 @@ export default function CalendarPage() {
   async function handleSaveEvent(payload) {
     const token = await getToken()
     const path = editingEvent ? `/api/events/${editingEvent.event_id}` : '/api/events'
-    const result = await api(path, { token, method: editingEvent ? 'PUT' : 'POST', body: payload })
-    if (result.unknown_emails?.length) {
-      setNotice(`Saved. No account found for ${result.unknown_emails.join(', ')}.`)
-    } else {
-      setNotice('')
-    }
+    await api(path, { token, method: editingEvent ? 'PUT' : 'POST', body: payload })
     setEditingEvent(null)
     setSelectedId(null)
     await load()
@@ -95,12 +70,6 @@ export default function CalendarPage() {
     await load()
   }
 
-  async function handleRsvp(eventId, status) {
-    const token = await getToken()
-    await api(`/api/events/${eventId}/rsvp`, { token, method: 'PUT', body: { status } })
-    await load()
-  }
-
   const rail = (
     <aside className="rail">
       {selected ? (
@@ -109,7 +78,6 @@ export default function CalendarPage() {
           currentUserId={user?.user_id}
           onClose={() => setSelectedId(null)}
           onDelete={handleDeleteEvent}
-          onRsvp={handleRsvp}
           onEdit={(event) => {
             setEditingEvent(event)
             setSelectedId(null)
@@ -146,18 +114,6 @@ export default function CalendarPage() {
           </article>
         ))
       )}
-      <h2 className="rail-title spaced">Pending invites</h2>
-      {invitations.length === 0 ? (
-        <div className="empty">No pending invitations.</div>
-      ) : (
-        invitations.map((item) => (
-          <article key={item.invitation_id} className="reminder">
-            <time>{formatDateTime(item.start_time)}</time>
-            <strong>{item.title}</strong>
-            <span className="fine tight">From {item.owner_name}</span>
-          </article>
-        ))
-      )}
     </aside>
   )
 
@@ -165,7 +121,6 @@ export default function CalendarPage() {
     <AppShell rail={rail}>
       <main className="main-cal">
         {error && <p className="banner">{error}</p>}
-        {notice && <p className="banner">{notice}</p>}
         <div className="month-head">
           <div className="month-nav">
             <button type="button" className="btn btn-outline" onClick={() => shiftMonth(-1)} aria-label="Previous month">
@@ -186,18 +141,6 @@ export default function CalendarPage() {
           >
             New event
           </button>
-        </div>
-        <div className="filters" aria-label="Calendar scope">
-          {SCOPES.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`filter ${scope === item.id ? 'on' : ''}`}
-              onClick={() => setScope(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
         </div>
         <div className="preview">
           <MonthGrid

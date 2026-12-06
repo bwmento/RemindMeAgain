@@ -1,23 +1,16 @@
 import { formatDateTime, recurrenceLabel } from '../lib/dates.js'
 
-const RSVP_OPTIONS = [
-  { id: 'attending', label: 'Attending' },
-  { id: 'maybe', label: 'Maybe' },
-  { id: 'declined', label: 'Declined' },
-]
-
-export default function EventDetail({ event, currentUserId, onClose, onEdit, onDelete, onRsvp }) {
+export default function EventDetail({ event, currentUserId, onClose, onEdit, onDelete }) {
   if (!event) return null
 
   const owned = event.owner_id === currentUserId
-  const invitation = event.invitations?.find((item) => item.user_id === currentUserId)
   const reminder = event.reminders?.[0]
 
   return (
     <section className="detail-card">
       <header className="detail-head">
         <div>
-          <p className="kicker">{owned ? 'Your event' : 'Shared event'}</p>
+          <p className="kicker">Your event</p>
           <h2>{event.title}</h2>
         </div>
         <button type="button" className="btn btn-outline" onClick={onClose}>
@@ -64,38 +57,6 @@ export default function EventDetail({ event, currentUserId, onClose, onEdit, onD
         </div>
       </dl>
       {event.description && <p className="notes">{event.description}</p>}
-
-      {invitation && (
-        <>
-          <h3>Your RSVP</h3>
-          <div className="filters">
-            {RSVP_OPTIONS.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                className={`filter ${(event.rsvp?.status || invitation.status) === option.id ? 'on' : ''}`}
-                onClick={() => onRsvp?.(event.event_id, option.id)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-
-      {event.invitations?.length > 0 && (
-        <>
-          <h3>Invitations</h3>
-          <ul className="invite-list">
-            {event.invitations.map((person) => (
-              <li key={person.invitation_id}>
-                <span>{person.name}</span>
-                <span className="pill">{person.status}</span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
     </section>
   )
 }

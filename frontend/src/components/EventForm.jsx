@@ -31,10 +31,6 @@ export default function EventForm({ pickedDay, onClose, onSave, editingEvent = n
     const formData = new FormData(event.currentTarget)
     const minutes = formData.get('reminder_minutes_before')
     const reminderTime = reminderTimeValue(formData.get('start_date'), formData.get('start_clock'), minutes)
-    const invites = String(formData.get('invite_emails') || '')
-      .split(',')
-      .map((email) => email.trim())
-      .filter(Boolean)
 
     const payload = {
       title: formData.get('title'),
@@ -45,7 +41,6 @@ export default function EventForm({ pickedDay, onClose, onSave, editingEvent = n
       recurrence_rule: formData.get('recurrence_rule') || null,
       reminder_time: reminderTime,
       reminder_type: reminderTime ? formData.get('reminder_type') : null,
-      invite_emails: invites,
     }
 
     setSaving(true)
@@ -123,11 +118,6 @@ export default function EventForm({ pickedDay, onClose, onSave, editingEvent = n
             <option value="email">Email</option>
           </select>
         </label>
-        <label className="field">
-          Invite people by email
-          <input name="invite_emails" placeholder="name@email.com, name@email.com" />
-        </label>
-        <p className="fine tight">Invites are saved only for people who already have an account.</p>
         <div className="dialog-actions">
           <button type="button" className="btn btn-outline" onClick={onClose}>
             Cancel

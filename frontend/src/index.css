@@ -639,7 +639,6 @@ h1 {
   padding: 10px 12px;
 }
 
-.invite-list,
 .poll-list,
 .community-list {
   list-style: none;
@@ -647,7 +646,6 @@ h1 {
   margin: 0 0 12px;
 }
 
-.invite-list li,
 .poll-list li {
   display: flex;
   justify-content: space-between;
@@ -796,19 +794,12 @@ h1 {
   padding: 16px;
 }
 
-.invite-cards {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-}
-
 @media (max-width: 900px) {
   .hero,
   .cards,
   .app-shell,
   .app-shell-wide,
   .import-grid,
-  .invite-cards,
   .field-row {
     grid-template-columns: 1fr;
   }

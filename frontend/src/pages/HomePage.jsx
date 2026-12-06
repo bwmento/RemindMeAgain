@@ -15,11 +15,11 @@ export default function HomePage() {
 
       <section className="hero">
         <div>
-          <p className="kicker">Quadra Code · calendar for people and groups</p>
-          <h1>Plan it, share it, get reminded before it starts.</h1>
+          <p className="kicker">Quadra Code · a calendar that reminds you</p>
+          <h1>Plan it, then get reminded before it starts.</h1>
           <p className="lede">
-            One calendar for your own dates and the events you throw with friends or family. Create an event, invite
-            people, collect RSVPs, and import the rest so you are not retyping flyers and school calendars.
+            One calendar for your own dates. Create an event, import the rest, and get a reminder so you are not retyping
+            flyers and school calendars.
           </p>
           <div className="hero-actions">
             <Link className="btn btn-accent" to="/sign-up">
@@ -45,7 +45,7 @@ export default function HomePage() {
 
       <section className="section" id="how">
         <h2>What you can do</h2>
-        <p className="intro">Create events, import calendars, invite people, and get reminded before anything starts.</p>
+        <p className="intro">Create events, import calendars, and get reminded before anything starts.</p>
         <div className="cards steps">
           <article className="card">
             <div className="step-num">1</div>
@@ -54,11 +54,6 @@ export default function HomePage() {
           </article>
           <article className="card">
             <div className="step-num">2</div>
-            <h3>Invite and RSVP</h3>
-            <p>Invite people who already have accounts, then collect attending, maybe, or declined.</p>
-          </article>
-          <article className="card">
-            <div className="step-num">3</div>
             <h3>Get reminded</h3>
             <p>Attach an in-app or email reminder to any event you create.</p>
           </article>

@@ -21,9 +21,6 @@ export default function AppShell({ children, rail }) {
           <NavLink to="/import" className={({ isActive }) => (isActive ? 'active' : '')}>
             Import events
           </NavLink>
-          <NavLink to="/invitations" className={({ isActive }) => (isActive ? 'active' : '')}>
-            Invitations
-          </NavLink>
         </nav>
         <div className="side-user">
           <strong>{name}</strong>

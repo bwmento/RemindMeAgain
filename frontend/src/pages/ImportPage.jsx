@@ -52,7 +52,6 @@ export default function ImportPage() {
             start_time: row.start_time,
             end_time: row.end_time,
             recurrence_rule: row.recurrence_rule || null,
-            invite_emails: [],
           },
         })
       }
