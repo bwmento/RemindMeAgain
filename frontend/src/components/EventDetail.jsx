@@ -6,12 +6,17 @@ const RSVP_OPTIONS = [
   { id: 'declined', label: 'Declined' },
 ]
 
+// Forms list of RSVP options, defining IDs and labels for each. 
+
 export default function EventDetail({ event, currentUserId, onClose, onEdit, onDelete, onRsvp }) {
-  if (!event) return null
+  if (!event) return null // Null Safety exit, in case of the event not existing yet
 
   const owned = event.owner_id === currentUserId
+  // Checks whether event owner is the current user, helps identify shared events from others, sets results to owned
   const invitation = event.invitations?.find((item) => item.user_id === currentUserId)
+  // Finds user invites from a given event invites list, if the user is among them
   const reminder = event.reminders?.[0]
+  // Sets reminder to the first reminder of a given event
 
   return (
     <section className="detail-card">
@@ -99,3 +104,5 @@ export default function EventDetail({ event, currentUserId, onClose, onEdit, onD
     </section>
   )
 }
+
+// Remaining code renders the event details UI element on the right side of the overall UI
