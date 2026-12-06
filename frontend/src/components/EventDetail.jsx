@@ -1,10 +1,12 @@
 import { formatDateTime, recurrenceLabel } from '../lib/dates.js'
 
 export default function EventDetail({ event, currentUserId, onClose, onEdit, onDelete }) {
-  if (!event) return null
+  if (!event) return null // Null Safety exit, in case of the event not existing yet
 
   const owned = event.owner_id === currentUserId
+  // Checks whether the current user owns this event
   const reminder = event.reminders?.[0]
+  // Sets reminder to the first reminder of a given event
 
   return (
     <section className="detail-card">
@@ -60,3 +62,5 @@ export default function EventDetail({ event, currentUserId, onClose, onEdit, onD
     </section>
   )
 }
+
+// Remaining code renders the event details UI element on the right side of the overall UI

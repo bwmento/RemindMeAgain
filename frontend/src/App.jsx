@@ -6,12 +6,21 @@ import ImportPage from './pages/ImportPage.jsx'
 import SignInPage from './pages/SignInPage.jsx'
 import SignUpPage from './pages/SignUpPage.jsx'
 
+/**
+ * App Component
+ * Configures the router and defines all public and protected application routes.
+ */
 export default function App() {
   return (
     <Routes>
+      {/* 1. Public Routes */}
       <Route path="/" element={<HomePage />} />
+      
+      {/* Catch-all wildcard routes for Clerk authentication sub-paths (e.g., /sign-in/factor-one) */}
       <Route path="/sign-in/*" element={<SignInPage />} />
       <Route path="/sign-up/*" element={<SignUpPage />} />
+
+      {/* 2. Protected Routes (Wrapped in RequireAuth Guard) */}
       <Route
         path="/calendar"
         element={
@@ -28,6 +37,8 @@ export default function App() {
           </RequireAuth>
         }
       />
+
+      {/* 3. Fallback Route: Redirects any unmatched URL back to the home page */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
