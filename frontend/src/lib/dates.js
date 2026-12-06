@@ -97,4 +97,56 @@ export function formatMonthLabel(year, month) {
 export function eventOccursOn(event, day) {
   const start = parseDateTime(event.start_time)
   const end = parseDateTime(event.end_time)
-  if (!start || !end || Number.isNaN(start
+  if (!start || !end || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return false
+  const dayStart = new Date(day.getFullYear(), day.getMonth(), day.getDate())
+  const dayEnd = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 23, 59, 59, 999)
+  return start <= dayEnd && end >= dayStart
+}
+
+/**
+ * Builds the cells for a month grid, including muted leading and trailing days.
+ * @param {number} year - Four-digit year.
+ * @param {number} month - Zero-indexed month.
+ * @param {Array} events - Events to place on the days they occur.
+ * @returns {Array} Cell objects with key, day, muted, and events.
+ */
+export function buildMonthCells(year, month, events) {
+  const firstWeekday = new Date(year, month, 1).getDay()
+  const daysInMonth = new Date(year, month + 1, 0).getDate()
+  const cells = []
+
+  for (let offset = firstWeekday; offset > 0; offset -= 1) {
+    const date = new Date(year, month, 1 - offset)
+    cells.push({ key: `pad-start-${dateKey(date)}`, day: date.getDate(), muted: true, events: [] })
+  }
+
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const date = new Date(year, month, day)
+    cells.push({
+      key: dateKey(date),
+      day,
+      muted: false,
+      events: events.filter((event) => eventOccursOn(event, date)),
+    })
+  }
+
+  const trailing = (7 - (cells.length % 7)) % 7
+  for (let extra = 1; extra <= trailing; extra += 1) {
+    const date = new Date(year, month, daysInMonth + extra)
+    cells.push({ key: `pad-end-${dateKey(date)}`, day: date.getDate(), muted: true, events: [] })
+  }
+
+  return cells
+}
+
+/**
+ * Turns a recurrence rule into a short label.
+ * @param {string|null} rule - Recurrence rule, or empty when the event does not repeat.
+ * @returns {string} Display label.
+ */
+export function recurrenceLabel(rule) {
+  if (!rule) return 'Does not repeat'
+  if (rule === 'FREQ=WEEKLY') return 'Weekly'
+  if (rule === 'FREQ=MONTHLY') return 'Monthly'
+  return rule
+}
